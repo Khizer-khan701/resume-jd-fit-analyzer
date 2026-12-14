@@ -21,3 +21,10 @@ class DocumentIngestinError(Exception):
 
 class MatchingError(Exception):
     pass
+
+class ModelUnavailableError(Exception):
+    """Raised when the LLM provider returns 503 / temporary overload."""
+    
+def is_transient_503(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "503" in msg or "unavailable" in msg or "high demand" in msg

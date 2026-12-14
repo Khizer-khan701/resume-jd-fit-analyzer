@@ -11,6 +11,7 @@ from src.agent import run_agent
 import uuid
 import time 
 import logging
+from schemas.schemas import ModelUnavailableError, is_transient_503
 
 router=APIRouter(prefix="/resume",tags=["resume_jd_matching"])
 
@@ -51,7 +52,22 @@ async def upload_file(jd: str= Form(...,description="Target Job Description text
         run_agent_response = await run_agent(result, jd, request_id=request_id)
         return run_agent_response
 
+    except ModelUnavailableError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Gemini model is currently experiencing high demand. Please Try again in moment"
+        ) from exc
+    except Exception as exc:
+        if is_transient_503(exc):
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini model is currently experiencing high demand. Please try again in a moment.",
+            ) from exc
 
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to process resume analysis: {exc}",
+        ) from exc
         
     except DocumentIngestinError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail=str(e))
