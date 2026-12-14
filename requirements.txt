@@ -1,0 +1,14 @@
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+langchain-text-splitters
+langchain-classic
+fastapi
+pydantic
+python-dotenv
+langchain-chroma>=0.1.2
+pypdf
+ipykernel
+unstructured
+markdown
